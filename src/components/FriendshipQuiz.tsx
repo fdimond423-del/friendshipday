@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { HelpCircle, Sparkles, CheckCircle2, RefreshCw, Trophy, Heart } from 'lucide-react';
+import { HelpCircle, Sparkles, CheckCircle2, RefreshCw, Trophy } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface FriendshipQuizProps {
@@ -9,7 +9,6 @@ interface FriendshipQuizProps {
 
 export const FriendshipQuiz: React.FC<FriendshipQuizProps> = ({ yourName, friendName }) => {
   const [currentQuestion, setCurrentQuestion] = useState(0);
-  const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
 
   const questions = [
@@ -36,7 +35,6 @@ export const FriendshipQuiz: React.FC<FriendshipQuizProps> = ({ yourName, friend
   ];
 
   const handleAnswer = () => {
-    setScore((prev) => prev + 20);
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion((prev) => prev + 1);
     } else {
@@ -51,7 +49,6 @@ export const FriendshipQuiz: React.FC<FriendshipQuizProps> = ({ yourName, friend
 
   const handleReset = () => {
     setCurrentQuestion(0);
-    setScore(0);
     setShowResult(false);
   };
 
