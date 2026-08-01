@@ -109,8 +109,19 @@ export function App() {
   return (
     <div className="relative min-h-screen bg-slate-950 text-white font-sans antialiased overflow-x-hidden select-none">
       
+      {/* Loading Screen Overlay */}
+      {!hasStarted && (
+        <LoadingScreen
+          yourName={yourName}
+          setYourName={setYourName}
+          friendName={friendName}
+          setFriendName={setFriendName}
+          onStart={() => setHasStarted(true)}
+        />
+      )}
+
       {/* 3D Storybook Cover Interface */}
-      {!isBookOpen && (
+      {hasStarted && !isBookOpen && (
         <StorybookCover
           onOpenBook={() => setIsBookOpen(true)}
           yourName={yourName}
