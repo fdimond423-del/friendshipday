@@ -3,6 +3,7 @@ import type { Chapter } from '../data/chapters';
 import { CanvasParticles } from './CanvasParticles';
 import { Sparkles, Heart, Quote, Sun, Moon, Award, Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { sfx } from '../utils/sfxEngine';
 
 interface StoryChapterProps {
   chapter: Chapter;
@@ -22,13 +23,14 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
   };
 
   const handleCardClick = () => {
+    sfx.playHeartSFX();
     setIsHeartPopping(true);
     confetti({
-      particleCount: 40,
-      spread: 60,
+      particleCount: 50,
+      spread: 70,
       origin: { y: 0.5 }
     });
-    setTimeout(() => setIsHeartPopping(false), 2000);
+    setTimeout(() => setIsHeartPopping(false), 2200);
   };
 
   return (
@@ -71,6 +73,7 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
         {/* High-End Presentation Card Window */}
         <div 
           onClick={handleCardClick}
+          onMouseEnter={() => sfx.playClickSFX()}
           className="relative w-full max-w-4xl p-8 sm:p-14 rounded-3xl glass-panel-ultra border-2 border-white/30 shadow-2xl my-4 text-left overflow-hidden cursor-pointer glass-card-hover group animate-border-glow"
         >
           {/* Shimmer Effect */}
@@ -103,7 +106,7 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
 
           {/* Click Interactive Heart Reaction Overlay */}
           {isHeartPopping && (
-            <div className="absolute inset-0 bg-slate-950/80 backdrop-blur-md z-30 flex flex-col items-center justify-center animate-fade-in">
+            <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md z-30 flex flex-col items-center justify-center animate-fade-in">
               <Heart className="w-20 h-20 text-rose-500 fill-current animate-bounce" />
               <p className="text-2xl font-bold font-cartoon text-amber-300 mt-3">
                 {yourName} & {friendName} Forever! ❤️
@@ -115,7 +118,7 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
           {/* Interactive Hint */}
           <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 text-[11px] font-semibold text-white/80 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md border border-white/20">
             <Star className="w-3.5 h-3.5 text-amber-300 fill-current" />
-            Click for reaction!
+            Click for sound & heart reaction!
           </div>
 
         </div>

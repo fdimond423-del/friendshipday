@@ -1,5 +1,6 @@
 import React from 'react';
 import { Play, Pause, SkipBack, SkipForward, Sparkles, Film } from 'lucide-react';
+import { sfx } from '../utils/sfxEngine';
 
 interface PresentationControlsProps {
   isPlaying: boolean;
@@ -41,7 +42,10 @@ export const PresentationControls: React.FC<PresentationControlsProps> = ({
           return (
             <button
               key={chNum}
-              onClick={() => onSelectChapter(chNum)}
+              onClick={() => {
+                sfx.playWhooshSFX();
+                onSelectChapter(chNum);
+              }}
               className={`transition-all duration-300 rounded-full cursor-pointer ${
                 isActive
                   ? 'w-6 h-2 bg-amber-400 shadow-md shadow-amber-400/50'
@@ -65,7 +69,10 @@ export const PresentationControls: React.FC<PresentationControlsProps> = ({
         {/* Playback Controls */}
         <div className="flex items-center gap-3">
           <button
-            onClick={onPrev}
+            onClick={() => {
+              sfx.playWhooshSFX();
+              onPrev();
+            }}
             className="p-2 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
             title="Previous Slide (Left Arrow)"
           >
@@ -73,7 +80,10 @@ export const PresentationControls: React.FC<PresentationControlsProps> = ({
           </button>
 
           <button
-            onClick={onTogglePlay}
+            onClick={() => {
+              sfx.playClickSFX();
+              onTogglePlay();
+            }}
             className="flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-rose-500 via-pink-500 to-amber-400 text-slate-950 font-cartoon font-bold text-xs shadow-xl hover:scale-105 transition cursor-pointer"
             title="Toggle Auto Play (Spacebar)"
           >
@@ -91,7 +101,10 @@ export const PresentationControls: React.FC<PresentationControlsProps> = ({
           </button>
 
           <button
-            onClick={onNext}
+            onClick={() => {
+              sfx.playWhooshSFX();
+              onNext();
+            }}
             className="p-2 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
             title="Next Slide (Right Arrow)"
           >
