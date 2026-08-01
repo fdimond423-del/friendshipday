@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { Award, Download, Share2, Palette, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, Download, Share2, Palette } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sfx } from '../utils/sfxEngine';
 
