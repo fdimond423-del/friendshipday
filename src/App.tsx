@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { CHAPTERS } from './data/chapters';
-import { LoadingScreen } from './components/LoadingScreen';
+import { StorybookCover } from './components/StorybookCover';
+import { StorybookPages } from './components/StorybookPages';
 import { Navigation } from './components/Navigation';
-import { StoryChapter } from './components/StoryChapter';
 import { FriendshipQuiz } from './components/FriendshipQuiz';
 import { PolaroidGallery } from './components/PolaroidGallery';
 import { CertificateGenerator } from './components/CertificateGenerator';
@@ -11,7 +11,7 @@ import { PresentationControls } from './components/PresentationControls';
 import { Footer } from './components/Footer';
 
 export function App() {
-  const [hasStarted, setHasStarted] = useState(false);
+  const [isBookOpen, setIsBookOpen] = useState(false);
   const [yourName, setYourName] = useState('Fenil');
   const [friendName, setFriendName] = useState('Rahul');
   const [currentChapterId, setCurrentChapterId] = useState(1);
@@ -20,7 +20,7 @@ export function App() {
 
   // Automated presentation slideshow loop (7 seconds per slide)
   useEffect(() => {
-    if (!hasStarted || !isAutoPlaying) return;
+    if (!isBookOpen || !isAutoPlaying) return;
 
     const SLIDE_DURATION_MS = 7000;
     const UPDATE_INTERVAL_MS = 100;
@@ -42,11 +42,11 @@ export function App() {
     }, UPDATE_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [hasStarted, isAutoPlaying, currentChapterId]);
+  }, [isBookOpen, isAutoPlaying, currentChapterId]);
 
   // Keyboard navigation shortcuts (ArrowRight, ArrowLeft, Space)
   useEffect(() => {
-    if (!hasStarted) return;
+    if (!isBookOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -61,7 +61,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hasStarted, currentChapterId]);
+  }, [isBookOpen, currentChapterId]);
 
   // Track active chapter based on scroll position
   useEffect(() => {
@@ -109,15 +109,19 @@ export function App() {
   return (
     <div className="relative min-h-screen bg-slate-950 text-white font-sans antialiased overflow-x-hidden select-none">
       
-      {/* Loading Screen Overlay */}
-      {!hasStarted && (
-        <LoadingScreen onStart={() => setHasStarted(true)} />
+      {/* 3D Storybook Cover Interface */}
+      {!isBookOpen && (
+        <StorybookCover
+          onOpenBook={() => setIsBookOpen(true)}
+          yourName={yourName}
+          friendName={friendName}
+        />
       )}
 
-      {/* Main Automated Presentation Mode */}
-      {hasStarted && (
+      {/* Main Single Storybook Pages Experience */}
+      {isBookOpen && (
         <>
-          {/* Header Navigation */}
+          {/* Floating Header Navigation */}
           <Navigation
             yourName={yourName}
             setYourName={setYourName}
@@ -129,7 +133,7 @@ export function App() {
           {/* Floating Audio Controller for "Die With A Smile" */}
           <AudioPlayer autoPlay={true} />
 
-          {/* Automated Presentation Controls Dock */}
+          {/* Automated Storybook Presentation Controls */}
           <PresentationControls
             isPlaying={isAutoPlaying}
             onTogglePlay={() => setIsAutoPlaying(!isAutoPlaying)}
@@ -141,16 +145,13 @@ export function App() {
             progressPercent={timerProgress}
           />
 
-          {/* 14 Presentation Deck Slides */}
+          {/* Single Open Storybook Layout with 14 Sequential Pages */}
           <main className="pb-28">
-            {CHAPTERS.map((chapter) => (
-              <StoryChapter
-                key={chapter.id}
-                chapter={chapter}
-                yourName={yourName}
-                friendName={friendName}
-              />
-            ))}
+            <StorybookPages
+              yourName={yourName}
+              friendName={friendName}
+              currentChapterId={currentChapterId}
+            />
 
             {/* Interactive Friendship Compatibility Quiz */}
             <FriendshipQuiz
@@ -158,7 +159,7 @@ export function App() {
               friendName={friendName}
             />
 
-            {/* Interactive Memory Polaroid Gallery with Real Photo Upload */}
+            {/* Interactive Memory Polaroid Gallery with Custom Real Photo Upload */}
             <PolaroidGallery
               yourName={yourName}
               friendName={friendName}
