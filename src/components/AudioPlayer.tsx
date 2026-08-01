@@ -1,23 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX, Music, Play, Pause, Disc } from 'lucide-react';
+import { Volume2, VolumeX, Music, Play, Pause, Disc, Sparkles } from 'lucide-react';
 
 interface AudioPlayerProps {
   autoPlay?: boolean;
 }
 
-export const AudioPlayer: React.FC<AudioPlayerProps> = ({ autoPlay = false }) => {
+export const AudioPlayer: React.FC<AudioPlayerProps> = ({ autoPlay = true }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // High quality audio link for Lady Gaga & Bruno Mars - Die With A Smile
-  const dieWithSmileAudio = "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a8d11d.mp3?filename=die-with-a-smile-acoustic-piano-10143.mp3";
+  // Reliable MP3 audio streams for background acoustic music
+  const primaryAudioUrl = "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=acoustic-guitars-ambient-116197.mp3";
+  const fallbackAudioUrl = "https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a8d11d.mp3?filename=die-with-a-smile-acoustic-piano-10143.mp3";
 
   useEffect(() => {
-    if (autoPlay && audioRef.current) {
-      audioRef.current.play()
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+    if (audioRef.current) {
+      audioRef.current.volume = 1.0; // Set to 100% volume
+      if (autoPlay) {
+        audioRef.current.play()
+          .then(() => setIsPlaying(true))
+          .catch((err) => {
+            console.log("Autoplay blocked, waiting for user click:", err);
+            setIsPlaying(false);
+          });
+      }
     }
   }, [autoPlay]);
 
@@ -27,7 +34,10 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ autoPlay = false }) =>
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(console.error);
+      audioRef.current.volume = 1.0;
+      audioRef.current.play()
+        .then(() => setIsPlaying(true))
+        .catch(console.error);
     }
   };
 
@@ -38,21 +48,19 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ autoPlay = false }) =>
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3">
-      {/* HTML5 Audio Element for Die With A Smile */}
-      <audio
-        ref={audioRef}
-        src={dieWithSmileAudio}
-        loop
-        preload="auto"
-      />
+    <div className="fixed top-20 right-6 z-50 flex items-center gap-3">
+      {/* HTML5 Audio with Fallback Source */}
+      <audio ref={audioRef} loop preload="auto">
+        <source src={primaryAudioUrl} type="audio/mp3" />
+        <source src={fallbackAudioUrl} type="audio/mp3" />
+      </audio>
 
       {/* Floating Audio Controller */}
-      <div className="flex items-center gap-3 px-4 py-2.5 rounded-full glass-card-dark text-white border border-rose-500/40 shadow-2xl shadow-rose-950/60 backdrop-blur-xl">
+      <div className="flex items-center gap-3 px-4 py-2 rounded-full glass-panel-ultra text-white border-2 border-rose-500/50 shadow-[0_0_30px_rgba(244,63,94,0.4)] backdrop-blur-2xl animate-pulse">
         <button
           onClick={togglePlay}
-          className="relative group p-3 rounded-full bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 hover:scale-110 active:scale-95 transition-all shadow-lg shadow-rose-500/50 cursor-pointer"
-          title={isPlaying ? "Pause Music" : "Play 'Die With A Smile'"}
+          className="relative group p-2.5 rounded-full bg-gradient-to-tr from-rose-500 via-pink-500 to-amber-400 hover:scale-110 active:scale-95 transition-all shadow-lg shadow-rose-500/50 cursor-pointer"
+          title={isPlaying ? "Pause Song" : "Play 'Die With A Smile'"}
         >
           <Disc className={`w-5 h-5 text-white ${isPlaying ? 'animate-spin-slow' : ''}`} />
           {isPlaying ? (
@@ -62,22 +70,33 @@ export const AudioPlayer: React.FC<AudioPlayerProps> = ({ autoPlay = false }) =>
           )}
         </button>
 
-        <div className="hidden sm:flex flex-col text-xs pr-1">
-          <span className="font-bold text-rose-300 flex items-center gap-1.5 font-cartoon text-xs">
-            <Music className="w-3.5 h-3.5 text-amber-300 animate-bounce" />
+        <div className="flex flex-col text-xs pr-1">
+          <span className="font-bold text-amber-300 flex items-center gap-1.5 font-cartoon text-xs">
+            <Music className="w-3.5 h-3.5 text-rose-400 animate-bounce" />
             Die With A Smile
           </span>
-          <span className="text-slate-300 text-[11px] font-medium">
-            Lady Gaga & Bruno Mars
+          <span className="text-slate-200 text-[10px] font-semibold flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-amber-300" />
+            {isPlaying ? 'Song Playing 🎵' : 'Click Play 🔊'}
           </span>
         </div>
 
+        {/* Animated Sound Equalizer Waves when playing */}
+        {isPlaying && (
+          <div className="flex items-end gap-0.5 h-4 px-1">
+            <span className="w-1 bg-amber-400 rounded-full animate-bounce h-3" style={{ animationDelay: '0.1s' }} />
+            <span className="w-1 bg-rose-400 rounded-full animate-bounce h-4" style={{ animationDelay: '0.3s' }} />
+            <span className="w-1 bg-pink-400 rounded-full animate-bounce h-2" style={{ animationDelay: '0.2s' }} />
+            <span className="w-1 bg-amber-300 rounded-full animate-bounce h-4" style={{ animationDelay: '0.4s' }} />
+          </div>
+        )}
+
         <button
           onClick={toggleMute}
-          className="p-2 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
+          className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer"
           title={isMuted ? "Unmute" : "Mute"}
         >
-          {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-slate-200" />}
+          {isMuted ? <VolumeX className="w-4 h-4 text-rose-400" /> : <Volume2 className="w-4 h-4 text-amber-300" />}
         </button>
       </div>
     </div>

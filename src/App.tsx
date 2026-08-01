@@ -3,6 +3,7 @@ import { CHAPTERS } from './data/chapters';
 import { LoadingScreen } from './components/LoadingScreen';
 import { Navigation } from './components/Navigation';
 import { StoryChapter } from './components/StoryChapter';
+import { FriendshipQuiz } from './components/FriendshipQuiz';
 import { PolaroidGallery } from './components/PolaroidGallery';
 import { CertificateGenerator } from './components/CertificateGenerator';
 import { AudioPlayer } from './components/AudioPlayer';
@@ -151,13 +152,19 @@ export function App() {
               />
             ))}
 
-            {/* Interactive Memory Polaroid Gallery */}
+            {/* Interactive Friendship Compatibility Quiz */}
+            <FriendshipQuiz
+              yourName={yourName}
+              friendName={friendName}
+            />
+
+            {/* Interactive Memory Polaroid Gallery with Real Photo Upload */}
             <PolaroidGallery
               yourName={yourName}
               friendName={friendName}
             />
 
-            {/* Personalized Friendship Certificate Generator */}
+            {/* Personalized Friendship Certificate Generator with Theme Selector */}
             <CertificateGenerator
               yourName={yourName}
               friendName={friendName}
