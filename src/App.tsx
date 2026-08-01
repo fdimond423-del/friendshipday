@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { CHAPTERS } from './data/chapters';
+import { LoadingScreen } from './components/LoadingScreen';
 import { StorybookCover } from './components/StorybookCover';
 import { StorybookPages } from './components/StorybookPages';
 import { Navigation } from './components/Navigation';
@@ -11,6 +12,7 @@ import { PresentationControls } from './components/PresentationControls';
 import { Footer } from './components/Footer';
 
 export function App() {
+  const [hasStarted, setHasStarted] = useState(false);
   const [isBookOpen, setIsBookOpen] = useState(false);
   const [yourName, setYourName] = useState('Fenil');
   const [friendName, setFriendName] = useState('Rahul');
