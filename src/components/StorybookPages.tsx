@@ -2,20 +2,18 @@ import React from 'react';
 import type { Chapter } from '../data/chapters';
 import { CHAPTERS } from '../data/chapters';
 import { CanvasParticles } from './CanvasParticles';
-import { Sparkles, Heart, BookOpen, Sun, Moon, Award, Bookmark } from 'lucide-react';
+import { Sparkles, Heart, Award, Bookmark } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sfx } from '../utils/sfxEngine';
 
 interface StorybookPagesProps {
   yourName: string;
   friendName: string;
-  currentChapterId: number;
 }
 
 export const StorybookPages: React.FC<StorybookPagesProps> = ({
   yourName,
   friendName,
-  currentChapterId,
 }) => {
   const getPersonalizedQuote = (quote: string) => {
     return quote.replace(/we/gi, `${yourName} & ${friendName}`);

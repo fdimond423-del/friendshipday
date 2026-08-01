@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Sparkles, Heart, Compass, Volume2, Award } from 'lucide-react';
+import { BookOpen, Sparkles, Compass, Volume2, Users } from 'lucide-react';
 import { sfx } from '../utils/sfxEngine';
 
 interface StorybookCoverProps {
@@ -22,7 +22,7 @@ export const StorybookCover: React.FC<StorybookCoverProps> = ({
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-rose-500/15 rounded-full blur-[140px] animate-pulse-glow" style={{ animationDelay: '1.5s' }} />
       </div>
 
-      <div className="relative z-10 max-w-2xl w-full flex flex-col items-center text-center">
+      <div className="relative z-10 max-w-2xl w-full text-center flex flex-col items-center">
         
         {/* 3D Storybook Hardcover Card */}
         <div 
@@ -38,9 +38,6 @@ export const StorybookCover: React.FC<StorybookCoverProps> = ({
           <div className="absolute bottom-4 left-4 w-10 h-10 border-b-4 border-l-4 border-amber-400" />
           <div className="absolute bottom-4 right-4 w-10 h-10 border-b-4 border-r-4 border-amber-400" />
 
-          {/* Book Spine Shadow Accent */}
-          <div className="absolute top-0 bottom-0 left-6 w-3 bg-amber-950/60 blur-[1px]" />
-
           {/* Book Header Seal */}
           <div className="flex items-center justify-center mb-6">
             <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-amber-300 p-1 shadow-2xl animate-pulse">
@@ -51,7 +48,7 @@ export const StorybookCover: React.FC<StorybookCoverProps> = ({
           </div>
 
           <span className="text-xs font-bold uppercase tracking-widest text-amber-400 font-cartoon mb-2 block">
-            LIMITED FRIENDSHIP DAY EDITION
+            OFFICIAL FRIENDSHIP DAY EDITION
           </span>
 
           <h1 className="text-3xl sm:text-5xl font-bold font-cartoon text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-100 to-rose-200 mb-3 drop-shadow-md">
@@ -63,9 +60,9 @@ export const StorybookCover: React.FC<StorybookCoverProps> = ({
             Created by Fenil Limbachiya
           </p>
 
-          {/* Book Cover Illustration Card */}
+          {/* Book Cover Illustration Card (Vector SVG Icon, NO EMOJIS) */}
           <div className="relative w-full h-48 rounded-2xl bg-gradient-to-tr from-amber-100 via-rose-100 to-amber-200 p-4 border-4 border-amber-400 shadow-inner flex flex-col items-center justify-center text-slate-900 overflow-hidden mb-8">
-            <div className="text-6xl animate-bounce mb-2">🧑‍🤝‍🧑</div>
+            <Users className="w-14 h-14 text-rose-600 mb-2 animate-bounce" />
             <span className="text-lg font-bold font-cartoon text-amber-950">
               {yourName} & {friendName}
             </span>

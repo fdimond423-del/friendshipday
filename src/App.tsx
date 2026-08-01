@@ -150,7 +150,6 @@ export function App() {
             <StorybookPages
               yourName={yourName}
               friendName={friendName}
-              currentChapterId={currentChapterId}
             />
 
             {/* Interactive Friendship Compatibility Quiz */}
