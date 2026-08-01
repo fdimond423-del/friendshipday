@@ -1,0 +1,176 @@
+import { useState, useEffect } from 'react';
+import { CHAPTERS } from './data/chapters';
+import { LoadingScreen } from './components/LoadingScreen';
+import { Navigation } from './components/Navigation';
+import { StoryChapter } from './components/StoryChapter';
+import { PolaroidGallery } from './components/PolaroidGallery';
+import { CertificateGenerator } from './components/CertificateGenerator';
+import { AudioPlayer } from './components/AudioPlayer';
+import { PresentationControls } from './components/PresentationControls';
+import { Footer } from './components/Footer';
+
+export function App() {
+  const [hasStarted, setHasStarted] = useState(false);
+  const [yourName, setYourName] = useState('Fenil');
+  const [friendName, setFriendName] = useState('Rahul');
+  const [currentChapterId, setCurrentChapterId] = useState(1);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [timerProgress, setTimerProgress] = useState(0);
+
+  // Automated presentation slideshow loop (7 seconds per slide)
+  useEffect(() => {
+    if (!hasStarted || !isAutoPlaying) return;
+
+    const SLIDE_DURATION_MS = 7000;
+    const UPDATE_INTERVAL_MS = 100;
+    const step = (UPDATE_INTERVAL_MS / SLIDE_DURATION_MS) * 100;
+
+    const interval = setInterval(() => {
+      setTimerProgress((prev) => {
+        if (prev >= 100) {
+          setCurrentChapterId((curr) => {
+            const next = curr >= CHAPTERS.length ? 1 : curr + 1;
+            const el = document.getElementById(`chapter-${next}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            return next;
+          });
+          return 0;
+        }
+        return prev + step;
+      });
+    }, UPDATE_INTERVAL_MS);
+
+    return () => clearInterval(interval);
+  }, [hasStarted, isAutoPlaying, currentChapterId]);
+
+  // Keyboard navigation shortcuts (ArrowRight, ArrowLeft, Space)
+  useEffect(() => {
+    if (!hasStarted) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        handleNext();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        handlePrev();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setIsAutoPlaying((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [hasStarted, currentChapterId]);
+
+  // Track active chapter based on scroll position
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition = window.scrollY + window.innerHeight / 2;
+      CHAPTERS.forEach((ch) => {
+        const element = document.getElementById(`chapter-${ch.chapterNumber}`);
+        if (element) {
+          const top = element.offsetTop;
+          const height = element.offsetHeight;
+          if (scrollPosition >= top && scrollPosition < top + height) {
+            setCurrentChapterId(ch.chapterNumber);
+          }
+        }
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleSelectChapter = (chId: number) => {
+    setTimerProgress(0);
+    setCurrentChapterId(chId);
+    const el = document.getElementById(`chapter-${chId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleNext = () => {
+    setTimerProgress(0);
+    const next = currentChapterId >= CHAPTERS.length ? 1 : currentChapterId + 1;
+    setCurrentChapterId(next);
+    const el = document.getElementById(`chapter-${next}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handlePrev = () => {
+    setTimerProgress(0);
+    const prev = currentChapterId <= 1 ? CHAPTERS.length : currentChapterId - 1;
+    setCurrentChapterId(prev);
+    const el = document.getElementById(`chapter-${prev}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div className="relative min-h-screen bg-slate-950 text-white font-sans antialiased overflow-x-hidden select-none">
+      
+      {/* Loading Screen Overlay */}
+      {!hasStarted && (
+        <LoadingScreen onStart={() => setHasStarted(true)} />
+      )}
+
+      {/* Main Automated Presentation Mode */}
+      {hasStarted && (
+        <>
+          {/* Header Navigation */}
+          <Navigation
+            yourName={yourName}
+            setYourName={setYourName}
+            friendName={friendName}
+            setFriendName={setFriendName}
+            currentChapterId={currentChapterId}
+          />
+
+          {/* Floating Audio Controller for "Die With A Smile" */}
+          <AudioPlayer autoPlay={true} />
+
+          {/* Automated Presentation Controls Dock */}
+          <PresentationControls
+            isPlaying={isAutoPlaying}
+            onTogglePlay={() => setIsAutoPlaying(!isAutoPlaying)}
+            onPrev={handlePrev}
+            onNext={handleNext}
+            onSelectChapter={handleSelectChapter}
+            currentChapterId={currentChapterId}
+            totalChapters={CHAPTERS.length}
+            progressPercent={timerProgress}
+          />
+
+          {/* 14 Presentation Deck Slides */}
+          <main className="pb-28">
+            {CHAPTERS.map((chapter) => (
+              <StoryChapter
+                key={chapter.id}
+                chapter={chapter}
+                yourName={yourName}
+                friendName={friendName}
+              />
+            ))}
+
+            {/* Interactive Memory Polaroid Gallery */}
+            <PolaroidGallery
+              yourName={yourName}
+              friendName={friendName}
+            />
+
+            {/* Personalized Friendship Certificate Generator */}
+            <CertificateGenerator
+              yourName={yourName}
+              friendName={friendName}
+            />
+          </main>
+
+          {/* Footer with Fenil Limbachiya Credits & ₹20,000 Custom Website Order Banner */}
+          <Footer />
+        </>
+      )}
+
+    </div>
+  );
+}
+
+export default App;
