@@ -11,7 +11,7 @@ export const PolaroidGallery: React.FC<PolaroidGalleryProps> = ({ yourName, frie
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const initialMemories = [
-    { id: 1, title: "First Day in Park", date: "Summer 2012", icon: Compass, color: "from-amber-200 to-rose-200", note: `${yourName} & ${friendName}'s secret laugh`, customImage: null as string | null },
+    { id: 1, title: "First Day in Park", date: "Summer 2012", icon: Compass, color: "from-amber-200 to-rose-200", note: `${yourName} & ${friendName} Secret Laugh`, customImage: null as string | null },
     { id: 2, title: "Paper Boat Race", date: "Monsoon Memories", icon: Anchor, color: "from-sky-200 to-indigo-200", note: "Best rainy afternoon ever!", customImage: null as string | null },
     { id: 3, title: "Diwali Sparklers", date: "Festival Night", icon: PartyPopper, color: "from-orange-200 to-amber-200", note: "Late night sweet treats", customImage: null as string | null },
     { id: 4, title: "Graduation Farewell", date: "School Last Day", icon: GraduationCap, color: "from-purple-200 to-pink-200", note: "Signed shirt & promises", customImage: null as string | null },

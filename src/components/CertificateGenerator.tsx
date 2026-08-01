@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Award, Download, Share2, Palette } from 'lucide-react';
+import { Award, Download, Share2, Palette, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { sfx } from '../utils/sfxEngine';
 
 interface CertificateGeneratorProps {
   yourName: string;
@@ -11,7 +12,6 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
   yourName,
   friendName,
 }) => {
-  const certRef = useRef<HTMLDivElement | null>(null);
   const [theme, setTheme] = useState<'gold' | 'pink' | 'blue'>('gold');
 
   const themeStyles = {
@@ -21,7 +21,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
       innerBorder: 'border-amber-400/60',
       badgeBg: 'from-amber-400 to-rose-500',
       namesBg: 'from-amber-100 via-rose-100 to-amber-100',
-      titleColor: 'text-amber-900',
+      titleColor: 'text-amber-950',
       sealBg: 'bg-amber-400 border-amber-600 text-amber-950'
     },
     pink: {
@@ -47,6 +47,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
   const currentStyle = themeStyles[theme];
 
   const triggerConfetti = () => {
+    sfx.playHeartSFX();
     confetti({
       particleCount: 100,
       spread: 70,
@@ -54,12 +55,104 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     });
   };
 
-  const handleDownload = () => {
+  // Direct PNG Image Download using Canvas
+  const handleDownloadPNG = () => {
     triggerConfetti();
-    window.print();
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 800;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Background Gradient
+    const gradient = ctx.createLinearGradient(0, 0, 1200, 800);
+    if (theme === 'pink') {
+      gradient.addColorStop(0, '#fff1f2');
+      gradient.addColorStop(1, '#fce7f3');
+    } else if (theme === 'blue') {
+      gradient.addColorStop(0, '#f0f9ff');
+      gradient.addColorStop(1, '#e0e7ff');
+    } else {
+      gradient.addColorStop(0, '#fffbeb');
+      gradient.addColorStop(1, '#fef3c7');
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 1200, 800);
+
+    // Outer Border
+    ctx.strokeStyle = theme === 'pink' ? '#f43f5e' : theme === 'blue' ? '#0284c7' : '#d97706';
+    ctx.lineWidth = 16;
+    ctx.strokeRect(20, 20, 1160, 760);
+
+    // Inner Dashed Border
+    ctx.setLineDash([10, 10]);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(40, 40, 1120, 720);
+    ctx.setLineDash([]);
+
+    // Title & Text
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#78350f';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText('FRIENDSHIP DAY 2026 OFFICIAL CERTIFICATE', 600, 120);
+
+    ctx.fillStyle = '#451a03';
+    ctx.font = 'bold 52px cursive, sans-serif';
+    ctx.fillText('Certificate of Best Friends', 600, 200);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '22px sans-serif';
+    ctx.fillText('This certificate is proudly awarded to confirm that', 600, 270);
+
+    // Names Box Background
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(250, 310, 700, 90);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(250, 310, 700, 90);
+
+    // Names
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 44px cursive, sans-serif';
+    ctx.fillText(`${yourName} & ${friendName}`, 600, 372);
+
+    // Certificate Body Text
+    ctx.fillStyle = '#334155';
+    ctx.font = '20px sans-serif';
+    ctx.fillText('are officially recognized as Best Friends Forever.', 600, 460);
+    ctx.fillText('Through laughter, tears, paper boats, late-night talks, and unspoken promises,', 600, 495);
+    ctx.fillText('their bond shall remain unbroken till the end of time.', 600, 530);
+
+    // Footer Info
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('ISSUED ON: Friendship Day 2026', 300, 680);
+    ctx.fillText('CONCEPT & DIRECTION: Fenil Limbachiya', 900, 680);
+
+    // Gold Seal Badge
+    ctx.beginPath();
+    ctx.arc(600, 670, 45, 0, Math.PI * 2);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fill();
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.fillStyle = '#78350f';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('GOLDEN BOND', 600, 675);
+
+    // Download Link Trigger
+    const dataUrl = canvas.toDataURL('image/png');
+    const downloadLink = document.createElement('a');
+    downloadLink.download = `Friendship-Certificate-${yourName}-${friendName}.png`;
+    downloadLink.href = dataUrl;
+    downloadLink.click();
   };
 
   const handleShareWhatsApp = () => {
+    sfx.playClickSFX();
     const text = encodeURIComponent(
       `🎉 Happy Friendship Day! Check out the emotional story & official Best Friends Certificate for ${yourName} & ${friendName} created by Fenil Limbachiya! ❤️`
     );
@@ -79,7 +172,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           Best Friends for Life Certificate
         </h2>
         <p className="text-sm sm:text-base text-slate-300 text-center max-w-lg mb-8">
-          Celebrate your unshakeable bond! Select a theme, preview and save your customized official Friendship Certificate below.
+          Celebrate your unshakeable bond! Select a theme, preview and download your official Friendship Certificate image below.
         </p>
 
         {/* Theme Selector */}
@@ -88,20 +181,29 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
             <Palette className="w-4 h-4" /> Theme:
           </span>
           <button
-            onClick={() => setTheme('gold')}
-            className={`px-3 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'gold' ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
+            onClick={() => {
+              sfx.playClickSFX();
+              setTheme('gold');
+            }}
+            className={`px-3.5 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'gold' ? 'bg-amber-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
           >
             Royal Gold
           </button>
           <button
-            onClick={() => setTheme('pink')}
-            className={`px-3 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'pink' ? 'bg-rose-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
+            onClick={() => {
+              sfx.playClickSFX();
+              setTheme('pink');
+            }}
+            className={`px-3.5 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'pink' ? 'bg-rose-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
           >
             Rose Pink
           </button>
           <button
-            onClick={() => setTheme('blue')}
-            className={`px-3 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'blue' ? 'bg-sky-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
+            onClick={() => {
+              sfx.playClickSFX();
+              setTheme('blue');
+            }}
+            className={`px-3.5 py-1 rounded-full text-xs font-bold font-cartoon cursor-pointer transition ${theme === 'blue' ? 'bg-sky-400 text-slate-950 shadow-md' : 'text-slate-300 hover:text-white'}`}
           >
             Sapphire Blue
           </button>
@@ -109,7 +211,6 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
 
         {/* Certificate Card Design */}
         <div
-          ref={certRef}
           className={`relative w-full max-w-3xl bg-gradient-to-br ${currentStyle.bg} p-8 sm:p-12 rounded-3xl border-8 ${currentStyle.border} shadow-2xl text-slate-900 overflow-hidden transform hover:scale-[1.01] transition-transform duration-300`}
         >
           {/* Decorative Corner Ornaments */}
@@ -125,7 +226,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
               <Award className="w-8 h-8" />
             </div>
 
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-700 mb-1">
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-700 mb-1 font-cartoon">
               FRIENDSHIP DAY 2026 OFFICIAL CERTIFICATE
             </span>
 
@@ -168,14 +269,14 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           </div>
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons: Direct PNG Image Download & WhatsApp Share */}
         <div className="flex flex-wrap items-center justify-center gap-4 mt-10">
           <button
-            onClick={handleDownload}
+            onClick={handleDownloadPNG}
             className="flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-slate-950 font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
           >
             <Download className="w-4.5 h-4.5" />
-            Print / Save Certificate
+            Download Certificate Image
           </button>
 
           <button
