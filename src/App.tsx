@@ -17,10 +17,10 @@ export function App() {
   const [yourName, setYourName] = useState('Fenil');
   const [friendName, setFriendName] = useState('Rahul');
   const [currentChapterId, setCurrentChapterId] = useState(1);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false); // AUTO-SCROLL OFF BY DEFAULT AS REQUESTED!
   const [timerProgress, setTimerProgress] = useState(0);
 
-  // Automated presentation slideshow loop (7 seconds per slide)
+  // Automated presentation slideshow loop (when user turns auto-play ON manually)
   useEffect(() => {
     if (!isBookOpen || !isAutoPlaying) return;
 
@@ -146,7 +146,7 @@ export function App() {
           {/* Floating Audio Controller for "Die With A Smile" */}
           <AudioPlayer autoPlay={true} />
 
-          {/* Automated Storybook Presentation Controls */}
+          {/* Storybook Presentation Controls */}
           <PresentationControls
             isPlaying={isAutoPlaying}
             onTogglePlay={() => setIsAutoPlaying(!isAutoPlaying)}
