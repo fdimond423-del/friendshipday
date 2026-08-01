@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Award, Download, Share2, Palette } from 'lucide-react';
+import { Award, Download, Share2, Palette, FileText } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { jsPDF } from 'jspdf';
 import { sfx } from '../utils/sfxEngine';
 
 interface CertificateGeneratorProps {
@@ -55,15 +56,13 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     });
   };
 
-  // Direct PNG Image Download using Canvas
-  const handleDownloadPNG = () => {
-    triggerConfetti();
-
+  // Helper to generate Canvas Data URL
+  const generateCanvasDataURL = () => {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 800;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return null;
 
     // Background Gradient
     const gradient = ctx.createLinearGradient(0, 0, 1200, 800);
@@ -143,12 +142,35 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('GOLDEN BOND', 600, 675);
 
-    // Download Link Trigger
-    const dataUrl = canvas.toDataURL('image/png');
+    return canvas.toDataURL('image/png');
+  };
+
+  // Direct PNG Image Download
+  const handleDownloadPNG = () => {
+    triggerConfetti();
+    const dataUrl = generateCanvasDataURL();
+    if (!dataUrl) return;
+
     const downloadLink = document.createElement('a');
     downloadLink.download = `Friendship-Certificate-${yourName}-${friendName}.png`;
     downloadLink.href = dataUrl;
     downloadLink.click();
+  };
+
+  // Direct PDF Document Download
+  const handleDownloadPDF = () => {
+    triggerConfetti();
+    const dataUrl = generateCanvasDataURL();
+    if (!dataUrl) return;
+
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'px',
+      format: [1200, 800]
+    });
+
+    pdf.addImage(dataUrl, 'PNG', 0, 0, 1200, 800);
+    pdf.save(`Friendship-Certificate-${yourName}-${friendName}.pdf`);
   };
 
   const handleShareWhatsApp = () => {
@@ -172,7 +194,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           Best Friends for Life Certificate
         </h2>
         <p className="text-sm sm:text-base text-slate-300 text-center max-w-lg mb-8">
-          Celebrate your unshakeable bond! Select a theme, preview and download your official Friendship Certificate image below.
+          Celebrate your unshakeable bond! Download your official Friendship Certificate directly as PNG Image or PDF file below.
         </p>
 
         {/* Theme Selector */}
@@ -269,19 +291,27 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           </div>
         </div>
 
-        {/* Action Buttons: Direct PNG Image Download & WhatsApp Share */}
+        {/* Action Buttons: Direct PNG Image Download, Direct PDF Download & WhatsApp Share */}
         <div className="flex flex-wrap items-center justify-center gap-4 mt-10">
           <button
             onClick={handleDownloadPNG}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-slate-950 font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
+            className="flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-slate-950 font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
           >
             <Download className="w-4.5 h-4.5" />
-            Download Certificate Image
+            Download Image (PNG)
+          </button>
+
+          <button
+            onClick={handleDownloadPDF}
+            className="flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
+          >
+            <FileText className="w-4.5 h-4.5" />
+            Download PDF Certificate
           </button>
 
           <button
             onClick={handleShareWhatsApp}
-            className="flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-emerald-600 text-white font-cartoon font-bold text-sm shadow-2xl hover:bg-emerald-500 transition-all cursor-pointer border border-white/30 transform hover:scale-105"
+            className="flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-emerald-600 text-white font-cartoon font-bold text-sm shadow-2xl hover:bg-emerald-500 transition-all cursor-pointer border border-white/30 transform hover:scale-105"
           >
             <Share2 className="w-4.5 h-4.5" />
             Share on WhatsApp
