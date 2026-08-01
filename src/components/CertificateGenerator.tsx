@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Award, Download, Share2, Palette, FileText } from 'lucide-react';
+import { Award, Download, Share2, Palette, FileText, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { jsPDF } from 'jspdf';
 import { sfx } from '../utils/sfxEngine';
@@ -14,6 +14,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
   friendName,
 }) => {
   const [theme, setTheme] = useState<'gold' | 'pink' | 'blue'>('gold');
+  const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   const themeStyles = {
     gold: {
@@ -56,8 +57,8 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     });
   };
 
-  // Helper to generate Canvas Data URL
-  const generateCanvasDataURL = () => {
+  // Canvas Offscreen Generator
+  const generateCanvas = (): HTMLCanvasElement | null => {
     const canvas = document.createElement('canvas');
     canvas.width = 1200;
     canvas.height = 800;
@@ -142,34 +143,45 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('GOLDEN BOND', 600, 675);
 
-    return canvas.toDataURL('image/png');
+    return canvas;
   };
 
-  // Direct PNG Image Download
-  const handleDownloadPNG = () => {
+  // Direct Save/Download to Gallery via Native Blob URL
+  const handleDownloadGalleryImage = () => {
     triggerConfetti();
-    const dataUrl = generateCanvasDataURL();
-    if (!dataUrl) return;
+    const canvas = generateCanvas();
+    if (!canvas) return;
 
-    const downloadLink = document.createElement('a');
-    downloadLink.download = `Friendship-Certificate-${yourName}-${friendName}.png`;
-    downloadLink.href = dataUrl;
-    downloadLink.click();
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Friendship-Certificate-${yourName}-${friendName}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3500);
+    }, 'image/jpeg', 0.95);
   };
 
   // Direct PDF Document Download
   const handleDownloadPDF = () => {
     triggerConfetti();
-    const dataUrl = generateCanvasDataURL();
-    if (!dataUrl) return;
+    const canvas = generateCanvas();
+    if (!canvas) return;
 
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
     const pdf = new jsPDF({
       orientation: 'landscape',
       unit: 'px',
       format: [1200, 800]
     });
 
-    pdf.addImage(dataUrl, 'PNG', 0, 0, 1200, 800);
+    pdf.addImage(dataUrl, 'JPEG', 0, 0, 1200, 800);
     pdf.save(`Friendship-Certificate-${yourName}-${friendName}.pdf`);
   };
 
@@ -194,7 +206,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           Best Friends for Life Certificate
         </h2>
         <p className="text-sm sm:text-base text-slate-300 text-center max-w-lg mb-8">
-          Celebrate your unshakeable bond! Download your official Friendship Certificate directly as PNG Image or PDF file below.
+          Download your official Friendship Certificate directly to your device Gallery or Files below!
         </p>
 
         {/* Theme Selector */}
@@ -291,14 +303,22 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
           </div>
         </div>
 
-        {/* Action Buttons: Direct PNG Image Download, Direct PDF Download & WhatsApp Share */}
-        <div className="flex flex-wrap items-center justify-center gap-4 mt-10">
+        {/* Download Success Confirmation Toast */}
+        {downloadSuccess && (
+          <div className="mt-4 px-6 py-2 rounded-full bg-emerald-500/90 text-white font-cartoon font-bold text-xs shadow-lg animate-bounce flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            Certificate saved directly to your device Gallery / Downloads!
+          </div>
+        )}
+
+        {/* Action Buttons: Direct Save to Gallery & PDF Download */}
+        <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
           <button
-            onClick={handleDownloadPNG}
-            className="flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-slate-950 font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
+            onClick={handleDownloadGalleryImage}
+            className="flex items-center gap-2.5 px-8 py-4 rounded-full bg-gradient-to-r from-amber-400 via-rose-500 to-pink-500 text-slate-950 font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border-2 border-white/40"
           >
-            <Download className="w-4.5 h-4.5" />
-            Download Image (PNG)
+            <Download className="w-5 h-5" />
+            Save Direct to Gallery / Downloads
           </button>
 
           <button
@@ -306,7 +326,7 @@ export const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
             className="flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-cartoon font-bold text-sm shadow-2xl hover:scale-105 transition-all cursor-pointer border border-white/30"
           >
             <FileText className="w-4.5 h-4.5" />
-            Download PDF Certificate
+            Download PDF Document
           </button>
 
           <button
